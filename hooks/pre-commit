@@ -1,0 +1,27 @@
+#!/bin/sh
+# Commitdan oldin staged o‘zgarishlarni tekshiradi.
+set -eu
+echo "[Git Hook] Staged fayllar tekshirilmoqda..."
+
+if git diff --cached --name-only --diff-filter=ACM | grep -E '(^|/)\.env$|credentials|secrets' >/dev/null 2>&1; then
+  echo "XATO: maxfiy ma'lumot saqlashi mumkin bo‘lgan fayl commitga qo‘shilmoqda."
+  exit 1
+fi
+
+if git diff --cached --unified=0 | grep -iE '^[+].*(PASSWORD|API_KEY|SECRET_KEY)[[:space:]]*=[[:space:]]*[^[:space:]]+' >/dev/null 2>&1; then
+  echo "XATO: staged o‘zgarishda maxfiy qiymatga o‘xshash satr topildi."
+  exit 1
+fi
+
+if command -v python3 >/dev/null 2>&1; then PY=python3
+elif command -v python >/dev/null 2>&1; then PY=python
+else echo "Python topilmadi; sintaksis tekshiruvi bajarilmadi."; exit 1
+fi
+
+git diff --cached --name-only --diff-filter=ACM | while IFS= read -r file; do
+  case "$file" in
+    *.py) "$PY" -m py_compile "$file" || exit 1 ;;
+  esac
+done
+
+echo "[Git Hook] Tekshiruvlar muvaffaqiyatli."

@@ -1,0 +1,38 @@
+name: Git Flow and Code Quality CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile
+        run: python -m compileall -q src tests
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Application check
+        run: python src/app.py --test
+
+      - name: Check commit message
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          message="$(git log -1 --pretty=%s)"
+          if ! [[ "$message" =~ ^(feat|fix|docs|style|refactor|test|chore)(\(.+\))?:\ .+ ]]; then
+            echo "Commit message format is invalid"
+            exit 1
+          fi
