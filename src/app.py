@@ -29,7 +29,19 @@ def return_book(book_id):
             book["available"] = True
             return True
     return False
+def search_books(keyword):
+    """Kitoblarni nomi yoki muallifi bo‘yicha qidiradi."""
+    keyword = keyword.strip().lower()
 
+    if not keyword:
+        return []
+
+    return [
+        book.copy()
+        for book in BOOKS_DB
+        if keyword in book["title"].lower()
+        or keyword in book["author"].lower()
+    ]
 def main():
     parser = argparse.ArgumentParser(description="GitFlow amaliyoti uchun kutubxona moduli")
     parser.add_argument("--test", action="store_true", help="Ichki tekshiruvlarni bajarish")
